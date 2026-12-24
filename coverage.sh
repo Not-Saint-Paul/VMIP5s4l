@@ -20,7 +20,7 @@ trap 'rm -rf -- "$stage"' EXIT
 mkdir -p "$stage/classes"
 
 # Все процессы тестов дописывают данные в один отчёт; агент инструментирует только код проекта.
-JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-javaagent:$agent=destfile=$stage/jacoco.exec,includes=lab1.*" ./test.sh
+JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:+$JAVA_TOOL_OPTIONS }-javaagent:$agent=destfile=$stage/jacoco.exec,includes=lab1.*" bash ./test.sh
 
 # JaCoCo сверяет классы с тем же JAR, который выполнялся при тестировании.
 app_jar="$PWD/out/app.jar"
