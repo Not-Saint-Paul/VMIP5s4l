@@ -33,7 +33,7 @@ jobs:
 
       - name: Build, test and collect coverage
         run: |
-          chmod +x ./build.sh && ./coverage.sh
+          chmod +x ./build.sh && chmod +x./coverage.sh
 
       - name: Analyze in SonarCloud
         if: >-
