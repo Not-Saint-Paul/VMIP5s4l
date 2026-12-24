@@ -1,10 +1,10 @@
-package lab1.domain
+package domain
 
-import lab1.domain.model.Action
-import lab1.domain.model.Permission
-import lab1.domain.model.Resource
-import lab1.domain.model.ResourcePath
-import lab1.domain.service.PermissionResolver
+import domain.model.Action
+import domain.model.Permission
+import domain.model.Resource
+import domain.model.ResourcePath
+import domain.service.PermissionResolver
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
