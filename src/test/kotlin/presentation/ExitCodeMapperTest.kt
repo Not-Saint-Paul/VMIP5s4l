@@ -1,8 +1,8 @@
-package lab1.presentation
+package presentation
 
-import lab1.application.AccessResult
-import lab1.application.DenyReason
-import lab1.presentation.cli.ExitCodeMapper
+import application.AccessResult
+import application.DenyReason
+import presentation.cli.ExitCodeMapper
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest

@@ -12,29 +12,36 @@ fi
 junit_jar=libs/junit-platform-console-standalone-1.11.4.jar
 fetch_dependency "$junit_jar" org/junit/platform/junit-platform-console-standalone/1.11.4/junit-platform-console-standalone-1.11.4.jar
 
-if rg_available="$(command -v rg)"; then
-  search_imports=("$rg_available")
-else
-  search_imports=(grep -rE)
-fi
 check_imports() {
-  local folder="$1"
+  local folder="src/main/kotlin/$1"
   local forbidden="$2"
-  if "${search_imports[@]}" "^import ($forbidden)" "src/lab1/$folder"; then
-    printf 'FAIL: недопустимая зависимость в пакете %s\n' "$folder" >&2
+  local status=0
+  if [[ ! -d "$folder" ]]; then
+    printf 'FAIL: каталог слоя не найден: %s\n' "$folder" >&2
     exit 1
   fi
+  grep -rE --include='*.kt' "^[[:space:]]*import[[:space:]]+($forbidden)" "$folder" || status=$?
+  case "$status" in
+    0) printf 'FAIL: недопустимая зависимость в %s\n' "$folder" >&2; exit 1 ;;
+    1) ;;
+    *) printf 'FAIL: не удалось проверить импорты в %s\n' "$folder" >&2; exit "$status" ;;
+  esac
 }
-check_imports domain 'lab1\.(application|infrastructure|presentation)|java\.|kotlinx\.'
-check_imports application 'lab1\.(infrastructure|presentation)|java\.|kotlinx\.'
-check_imports presentation 'lab1\.infrastructure'
-check_imports infrastructure 'lab1\.presentation'
+check_imports domain '(application|infrastructure|presentation)\.|java\.|kotlinx\.'
+check_imports application '(infrastructure|presentation)\.|java\.|kotlinx\.'
+check_imports presentation 'infrastructure\.'
+check_imports infrastructure 'presentation\.'
 printf 'Правила зависимостей между слоями соблюдены.\n'
+
+java_options=()
+if [[ -n "${LAB_JACOCO_AGENT_OPTION:-}" ]]; then
+  java_options+=("$LAB_JACOCO_AGENT_OPTION")
+fi
 
 stage="$(mktemp -d out/.test.XXXXXX)"
 trap 'rm -rf -- "$stage"' EXIT
-kotlinc test -jvm-target 11 -cp "out/app.jar:$junit_jar" -d "$stage/tests.jar"
-java -jar "$junit_jar" execute --disable-ansi-colors --disable-banner --details summary \
+kotlinc src/test/kotlin -jvm-target 11 -cp "out/app.jar:$junit_jar" -d "$stage/tests.jar"
+java "${java_options[@]}" -jar "$junit_jar" execute --disable-ansi-colors --disable-banner --details summary \
   --class-path "out/app.jar:$stage/tests.jar" --scan-class-path "$stage/tests.jar" --fail-if-no-tests
 
 pass=0
@@ -45,7 +52,7 @@ check() {
   local actual=0
   shift 2
   total=$((total + 1))
-  java -jar out/app.jar "$@" >"$stage/cli.log" 2>&1 || actual=$?
+  java "${java_options[@]}" -jar out/app.jar "$@" >"$stage/cli.log" 2>&1 || actual=$?
   if [[ "$actual" -eq "$expected" ]]; then
     printf 'OK   %s\n' "$description"
     pass=$((pass + 1))

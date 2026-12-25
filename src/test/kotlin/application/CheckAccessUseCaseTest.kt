@@ -1,12 +1,12 @@
-package lab1.application
+package application
 
-import lab1.application.port.PasswordVerifier
-import lab1.application.port.ResourceRepository
-import lab1.application.port.UserRepository
-import lab1.domain.model.Action
-import lab1.domain.model.Permission
-import lab1.domain.model.Resource
-import lab1.domain.model.User
+import application.port.PasswordVerifier
+import application.port.ResourceRepository
+import application.port.UserRepository
+import domain.model.Action
+import domain.model.Permission
+import domain.model.Resource
+import domain.model.User
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 

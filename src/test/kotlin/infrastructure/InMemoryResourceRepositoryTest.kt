@@ -1,8 +1,8 @@
-package lab1.infrastructure
+package infrastructure
 
-import lab1.domain.model.Resource
-import lab1.domain.model.ResourcePath
-import lab1.infrastructure.persistence.InMemoryResourceRepository
+import domain.model.Resource
+import domain.model.ResourcePath
+import infrastructure.persistence.InMemoryResourceRepository
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
