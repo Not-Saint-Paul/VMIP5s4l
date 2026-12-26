@@ -17,7 +17,7 @@ mkdir -p out
 stage="$(mktemp -d out/.build.XXXXXX)"
 trap 'rm -rf -- "$stage"' EXIT
 
-kotlinc src -jvm-target 11 -include-runtime -cp "$cli_jar" -d "$stage/app.jar"
+kotlinc src/main/kotlin -jvm-target 11 -include-runtime -cp "$cli_jar" -d "$stage/app.jar"
 mkdir -p "$stage/cli"
 cli_jar="$(cd "$(dirname "$cli_jar")" && pwd)/$(basename "$cli_jar")"
 (
