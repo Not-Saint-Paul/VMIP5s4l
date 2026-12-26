@@ -1,16 +1,22 @@
-package org.example
+import kotlin.system.exitProcess
+import application.CheckAccessUseCase
+import infrastructure.persistence.DemoDataSeeder
+import infrastructure.persistence.InMemoryResourceRepository
+import infrastructure.persistence.InMemoryUserRepository
+import infrastructure.security.SecureRandomSaltGenerator
+import infrastructure.security.Sha256PasswordHasher
+import presentation.cli.CliApplication
+import presentation.cli.CliArgumentsParser
+import presentation.cli.HelpPrinter
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-fun main() {
-    val name = "Kotlin"
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    println("Hello, " + name + "!")
-
-    for (i in 1..5) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        println("i = $i")
-    }
+fun main(args: Array<String>) {
+    val passwords = Sha256PasswordHasher(SecureRandomSaltGenerator())
+    val seed = DemoDataSeeder(passwords)
+    val checkAccess = CheckAccessUseCase(
+        InMemoryUserRepository(seed.users()),
+        InMemoryResourceRepository(seed.resources()),
+        passwords
+    )
+    val cli = CliApplication(CliArgumentsParser(), HelpPrinter(System.out), checkAccess)
+    exitProcess(cli.execute(args))
 }
